@@ -1,0 +1,773 @@
+
+2. Database Design & Theory (The "Do You Understand the 'Why'" Test)
+
+Normalization (1NF, 2NF, 3NF): Understand the purpose—to reduce data redundancy and avoid update anomalies. Know why 3NF is considered the standard "default" for most applications.
+
+Keys: The difference between a PRIMARY KEY and a FOREIGN KEY, and how they define relationships between tables.
+
+ACID Properties: Be able to explain Atomicity, Consistency, Isolation, and Durability in simple terms. This is a foundational concept for understanding transactions.
+
+Indexing Basics: Explain what an index is (like the index at the back of a book) and why it speeds up reads. Crucially, you must also mention the trade-off: indexes slow down writes (because the index must be updated on every 
+
+3. Transactions & Locking (The "Concurrency Awareness" Test)
+
+Transactions: Know that a transaction is a unit of work that should either fully complete or fully fail.
+
+Locking (High-Level): Understand the difference between optimistic locking (check a version number before updating) and pessimistic locking (lock the row with SELECT ... FOR UPDATE). This ties directly into Java persistence.
+
+☕ Tier 2: The Java-Specific Database Layer (Your Differentiator)
+This is where you show you understand how Java talks to the database.
+
+JDBC (The Foundation): Know the basic steps: getting a Connection, creating a PreparedStatement (and why it's preferred over Statement for security and performance), executing a query, and processing the ResultSet.
+
+JPA & Hibernate (The Abstraction): You don't need to be an expert, but you must know the key concepts.
+
+What is ORM? Explain that it maps Java objects to database tables so you work with objects instead of raw SQL.
+
+The N+1 Query Problem: This is a classic fresher interview trap. Be able to explain what it is (one query to fetch a list of entities, followed by N additional queries for a related association) and how JOIN FETCH or @EntityGraph can solve it.
+
+@Transactional: Understand that it wraps a method in a database transaction and know the basics of propagation.
+
+📚 Tier 3: Awareness-Level Topics (Know They Exist)
+For a fresher, you likely won't be grilled on these, but knowing the vocabulary shows you're thinking about the bigger picture.
+
+SQL vs. NoSQL: Be able to give a one-sentence explanation of when you might choose a document store like MongoDB (flexible schema, hierarchical data) versus a relational database. Mentioning Redis for caching is a plus.
+
+Query Optimization (Conceptual): Know that EXPLAIN is the tool used to see how a database executes a query, and that a "full table scan" is generally something to avoid.
+
+Connection Pooling: Know that tools like HikariCP manage a pool of database connections to avoid the expensive cost of creating a new one for every request.
+
+=========================================== DBMS start ===============================================
+
+-Some important terms = 
+                        table column = attribute
+                        table row    = touple
+                        order of table = total number of attribute
+                        table cardinality = total number of touple 
+                        Relation = table with key attribute (table + key attribute);. so every table can not be relation but every relation can be a table.
+
+-important names of dbms = RDBMS (which stores data in strecture data in structured table , include Oracle, MySQL, Microsoft SQL Server, PostgreSQL, SQLite, MariaDB, IBM Db2, and Snowflake )
+                            -NoSQL and Non-Relational DBMS handle unstructured or semi-structured data across various models
+                            Document Stores: MongoDB, CouchDB, and Amazon DocumentDB. ⁠
+                            Key-Value Stores: Redis and DynamoDB.
+                            Graph Databases: Neo4j and ArangoDB. ⁠
+                            Wide Column Stores: Apache Cassandra and HBase. ⁠
+                            Multi-Model/Cloud Platforms: Databricks, Azure Cosmos DB, and Elasticsearch.
+
+
+-Connect database using odbc and jdbc = 
+
+
+-Data indepedence and importance in database system = 
+                            -data indepedence means chanding one level without breaking other level 
+                            -look schema_levels = show  three level 
+                            -all three levels are imdepedence and nothing will affact while changing other.
+
+
+-Database scheme v/s database instance = 
+                            -Schema = schema , in simple words strecture . if we have to design a entity like student so we make table named student and we put data in it like roll no., name, class ect. 
+                                      it is also called logical representation of data in turms of rows and column        
+
+                            -database instance =  it is actual data of schema at the current time , it changes according to time because every time we insert updatae , delete data so data instance changes but the schema do not changes because it is structure. snapshort of the database. 
+
+-Primary key v/s candiate key = 
+                            -Candiate key  = all unique keys like roll.no, Adhar no. , Ph no., licence no. ect . not shout be same like name it is not unique because many sutdent have same names . All unique called candiate key. we can also fill null in candiate key.
+
+                            -Primary key = (unique + not null). primary key must me only one not many but candiate key can by many and the primary must not be not null and unique.
+
+
+
+
+-Foregin key = A foreign key is a column or set of columns in one table (the child table) that references the primary key or unique key of another table (the parent table). There may be more then one foregin key but there may be not more then one primary key.
+               Foregin key mentain referencial integrity.
+
+
+-Referential Integrity = Referential integrity in a Database Management System (DBMS) is a constraint that ensures relationships between tables remain consistent and logical. ⁠ It mandates that a foreign key value in a child table must either match an existing primary key value in the referenced parent table or be NULL. 
+                        - now lets see update, delete , insert in referenced table(whihc give reference ) 
+                        insert = no vialoation
+                        delete = may cause violation. it solutio is delete data from both. solution is = on delete cascode, on delete set null
+                        updation = may couse violation.it solutio is update data from both. solution is = all update cascode, all update set null
+
+                        - Now lets see update, delete, insert in referencing table(which taking reference)
+                        insert = ma couse violation. 
+                        deletion = no violation.
+                        update = may cause violation.
+
+
+
+
+Normalization (schema refainment) = It is a process of organzing the data in the database.
+                                    it performs to reduce data refedencey(duplicate value) in data base and it is necessarily to remore because it cause anomalies in a database and it is very hard for database administer(which mentain data) to mentains.
+                                    The main resion for normalization to remove anamolies.
+                                    -there are therr anamolies =
+                                    1.insertion anomalies = it problem come at the time of insertion because some column are missing and we are unable to write data there.
+                                    2. Updation anomalies = this problem come when same data repeted many times.
+                                    3. deletion  = when deleting one point of data and deleted automatically the nother important point of data.
+
+
+
+
+-Normalization forms = 
+                        -1NF(1st Normal Forms) = A ralation will be in 1NF if each column contain single values only like in one column names language and a person speakes 3 lnaguages(hindi, english , marathi) so the relation is not in 1NF to convert we have to make three row with same person name and arrange one by one with different language that's how 1NF conversion. and table bust have key attribute 
+                        -2NF = If table in 1NF and not contain any partial depedence(Partial dependency occurs when a table has a composite primary key (one primary key made of two or more columns), and a non-key column depends on only part of that primary key rather than the entire primary key together.). Functional dependency(non key fully dependent on primay key )
+                        -3NF = if table in 2NF and no transitive depedency(transitive dependency mean one non primary key depend on another non - primary key like course column depend on the course fee column and both are non primary key because primary key is roll number).So to make 3NF i need to remove transitive depedence mean i need ot remove column.
+                        -BCMF(Boyc-Codd Normal Form) = It is an extention of 3NF it is also known as 3.5NF it means it is an advance version of 3NF.BCMF roles are table must be in 3NF and for any depedence alike a depend on b so a should be super key(that have unique key).
+                        -4NF = It must be in BCNF and no multi value depedence(two or more non primary key column depedend on the primary key column).So we need to normalize like only one non-primary key column depedend on one primary key column.
+                        -5NF = it must be in 4NF . it is also call project join normal form and do not contain join depedence (there is not unique column and one comun depedence on another column).  
+
+
+
+
+-ACID = in DBMS transiction(collection of operations) defile 4 key properties ACID
+        -A(Atomicity) = A transaction must be complete or not. If any part transaction fail entire transaction roll back.
+        -C(consistance) = it insure that all rules of DBMS in consistance state.
+        -I(Isolation) = transaction should be indepedent it should not be depedent on any other transaction.
+        -D(Durability) = once transaction is completed so the changes are parmenantly saved in the database.
+
+
+
+
+
+
+
+
+-All concurance (multiple transaction in parlles it means multiple transactin is happling ) problem = 
+                                                                    -Dirty read = let's understand by example i heve a value oa A ia 100 and a Transaction T1 is performing operation on A and it reads and then update to it in 50 then in the middle/parallely another Transaction come and reade A so it gest 50 and now it also do some work like make it 40 now understand like if the T1 will face after some operation or in future so it roll back and the value of A would be 100 but the Transaction T2 have value 40 it is gets wrong it call durty read.
+                                                                    -Incorrect summry =  one transaction is working then suddely another transaction come and perform some operation and complete but after some time first transaction complete it and the reasult comes wrong.
+                                                                    -Lost update  = 2 transaction come and read value at same time and then oen by one update value so the anotehr transacrion that commet in the last that update will show because both read same and update the same thing.
+                                                                     
+
+
+
+
+========================================== DBMS end ===============================================
+
+============================== sql start ===================================================
+
+-SQL commands = we use some commands to deal with strectured data 
+                -DDL commands (Data Definition Language) = DDL commands deals with schema(structure)
+                                                           Create =  create table tableName 
+                                                           Alter, 
+                                                           Drop, 
+                                                           Truncate, 
+                                                           Rename
+
+                -DML commands (Data Manipulation Language) = DML used for working on data in prebuild schema. In simple language DML put data in schema.
+                                                            Select
+                                                            Insert
+                                                            Update
+                                                            Delete
+
+                -DCL command (Data Control Lnaguage) = It defines the control on data like who can take data and who can not take. It have control of giving Grant (can give permission) and Revoke (can take back control).Using this we can make any new user and give permission of access of we can revoke the permission.
+                                                            Grant
+                                                            Revoke
+
+
+                -TCL command (Transaction Control Language) = Its main use of save(COMMIT) or undo(ROLLBACK / SAVEPOINT) data. So in transaction we do like insert , update , delete like this performing a transaction(task//work/program etc) so mostly DML commands used in TCL language and TCL managest all of it.
+                                                              Commit
+                                                              Rollback
+                                                              Save Point
+
+
+                -Constraints command = Primary key
+                                       Foreign key
+                                       Check
+                                       Unique
+                                       Default
+                                       Not Null
+
+                -DQL command (Data Query Language) = select. it is part of DML because select is present int he DML.
+
+
+
+
+
+-MySQL provides a variety of data types categorized into three main groups = 
+                                                                           -numeric data  = all number comes except desimal one 
+                                                                                                -whole number : ( 87, 12332, 978 )  
+                                                                                                -int  ( 4 byte )           :  -2147483648         2147483647  
+                                                                                                -bigint   (8 byte )    :  922337.......19digit    
+                                                                            -FLOAT = Floating-point numbers.
+                                                                            -text data =  in which text or letter comes  
+                                                                                                 -char( size)          :  size     0       255 
+                                                                                                 -varchar(size)   :  size     0       65535 
+                                                                                                 -text                                                                         
+                                                                            -Date  Data Types = date define
+                                                                                                 -**DATE**: Stores only the date (`YYYY-MM-DD`).                                                   
+
+
+
+-SQL coding = 
+                -how to show the existing databases = show databases;
+
+                - how to use database existing  = use databaseName;
+
+                -How to show the existring tables in Database = show tables; 
+
+                -How to check the table structure = describe tablename;
+
+                -how to run   =  ctr + enter  ( put the pointer on that statement ant run ) ( GUI)  
+
+                - Create a Database = CREATE DATABASE my_database; 
+
+                -how to create a table = create table tablename ( column  datatype, column  datatype ); 
+
+                -how to insert data in table = insert into tableName values (--data to insert in table--), (--data to insert in table--),(--data to insert in table--);
+
+                -how to enter specific records like want to enter in only one column = insert into tableName (column_name1, column_name2) values (--data--);
+
+                -how to update data in table = update table_name set attribute_name= --data-- , attribute_name = --data-- where attribute_name = --data--;
+
+                -SET SQL_SAFE_UPDATES = 0; = it set sql to safer side like we can not delete update anything if table do not contain the primary key. So to dissable this =0 and to apply it =1;
+
+                -Delete  = Delete statement delete data row by row it do not delete all data in one like truncate. We an do both work with the help of delete liwk we can delete row by row (delete from table_name where column_name = --data--;) or we can delete entire table (delete from table_name;). there is difference between delete and truncate like if we use delete command to delete data so we can recover data in future but if we use truncate command to delete data so recovery is not possible in future.
+
+                -Truncate = delete all the data present in the table. truncate table table_name;
+
+                -how to change the table name = rename table table_name to new_name_of_table;
+
+                -how to change the column name = alter table table_name rename column column_name to new_name_of_column;
+
+                -how to delete the table/database = drop table table_name/database_name;
+
+                -Alter = it is basically work on structure ( table ). Id add key , remove key, column add, remove column, column datatype change ( modify) 
+                                -column datatype change ( modify) = alter table table_name drop primary key;
+                                -how to add primary key = alter table table_name add primary key(attribute_name);
+                                -how to add new column in table = alter table table_name add table_name dataType;
+                                -how to remove column from table = alter table table_name drop column collumn_name;
+                                -how to change ( modify ) table column data  type = alter table table_name modify column_name dataType;    
+
+                -AUTO_INCREMENT = used for the auto increament data like sr_no. We must make it primary key which is get set as auto_increament. id INT AUTO_INCREMENT primary key.If you need to reset the auto-increment value or start from a specific value, you can use the ALTER TABLE statement: alter table my_table auto_increment=10; 
+
+                -Where command = learn it by your self where to use how to use solve 10 questions. 
+
+                -ORDER BY  = The ORDER BY clause in MySQL is used to sort the result set of a query in ascending or descending order .we can sort the column using the order by . select * from table_name order by column_name asc(for assending order)/dsc(for descinding order);
+                                -sorting is possible with column number = select * from table_name order by column_number;
+                                -Multi-level sorting = select * from table_name order by column_name, column_name;
+
+                -alias = we can hide the column and display the another column name while showing like we can show c_name insted of country_name like -> select country_name as c_name form table_name;
+
+                -How to see unique records from table = select distinct * from table_name;
+
+
+
+-How to apply Constraints(key) on table = Primay key = Do not accept repeate value. Null value not accepted.Used for making relationship with other table.It can be used single time in a table.
+                                                        -Add and remove pprimary key = 
+                                                                                        -Add Primary key = alter table table_name add primary key (column_name);
+                                                                                        -Remove primary key = alter table table_name drop primary key;
+                                          Composit key = primary key is made up of two or more combination. to apply frist make table then in last define like primary key (column1, column2);.,
+                                          Unique  = it is also called candiate key. It do not accept duplicate value. It accept null value.Not valuable in making relationship with other table.It can be used multiple times in table.,
+                                          Foregin key = It is used in another table that take references from parent table which have primay key. To make foregin key first we define table then in last we can say foregin key(column_name) references parent_table_name(column_name),
+                                          not null,
+                                          Default,
+                                          check = it work to apply validation.It means user can not enter invalid entry.For example while making table we write only above 14 years old persong can work in company so we can write age int check(age>14);       
+
+
+
+
+
+
+-All SQL Operations = 
+                        -Where Clause = It filter rows.Think of a table like a list of students in a class. The WHERE clause is like telling the teacher: "Only show me students who ___.".select data as per condition. Solve around 100 Q by chatgpt to practice.Operators(+, -, /, < >, <=, >=, <>, !=, =, * ) used
+                                        Q select the record of emp who stay in delhi = select * from emp where city = "delhi";
+                                        Q select all the record which having sal >=20000  = select * from emp where esal >=20000; 
+                                        Q select all the record which born after 31 12 2003 =  select * from emp where edob>="2004-01-01"; 
+                                        Q select all the record that not belong to delhi?  = select * from emp where city<>"delhi"; 
+
+                        -WHERE vs HAVING = WHERE filters rows (individual records).HAVING filters groups (results after GROUP BY + counting). You can use WHERE on normal columns like age, city, name — but not on COUNT(*) / AVG() etc. Both are filters, but they filter different things at different times.               
+                                        
+                        -Conditional operator  = 
+                                                   - OR operator = put on multiple condition. it select the record which condition is satisfy.
+                                                   Q select the record that stay in delhi as well as mumbai ?  = select * from emp where city="delhi" or city = "mumbai" or city="sohna";
+
+                        -and operator = it evalute your answer if all condition are satisfied.
+                                        Q select all the record from the table whose sal >=23000 and they stay in delhi.? = select * from emp where city="delhi" and esal>=23000; 
+                                        Q select all the record who having age 20 and 30 in between ?  = select * from emp where eage>=20 and eage<=30; 
+
+                        -between  / not between =  select the record in range.
+                                                   Q select record which having salary in between 20000 and 50000?  = select * from emp where esal between 20000 and 50000; 
+                                                   Q select record who having age in between 25 and 35 ? = select * from emp where eage between 25 and 35; / select * from emp where eage not between 25 and 35; 
+                                                   Q select record who not born in 2008 ?  = select * from emp where edob not between "2008-1-1" and "2008-12-31"; 
+                                                   
+                        - in / not in = Qselect record having age 21, 22, 41 ?  = select * from emp where eage = 21 or eage = 22 or eage=41; / select * from emp where eage in (21,22,41); 
+                                        select * from emp where city in ("agra","delhi","sohna"); 
+                                        select * from emp where city not in ("agra","delhi","sohna");          
+
+                        -like operator = we use it if we have to fide data with maching pattern. Whiled character is used in it.
+                                        -Now lets see some charater and what its mean
+                                                % mean 0 or more
+                                                _(underscore) mean any one
+                                                s%                     start with s 
+                                                %s                       ends with s 
+                                                %s%                   contain s 
+                                                _a%                  second letter must a  
+                                                __am%         third and forth must be am
+
+                                        Q select all the name start with r ? = select * from emp where ename like "r%";     
+                                        Q select * from emp where BINARY ename like "R%"; = give only name where capital R only and the upper Q give both small and big.
+                                        Q select * from emp where ename like "%al";         
+
+
+                       
+-Aggregate function = a function which take many input but give single output.
+                        -max() = select max(column_name) from table_name;
+                        -min() = select min(column_name) from table_name;
+                        -avg() = select avg(column_name) from table_name;
+                        -sum() = select sum(column_name) from table_name;
+                        -count() = select count(column_name) from table_name;     
+
+
+
+-group by = data ko group karke total karna.we never use where clause after group by for condition. we use having clause in place of where for condition.
+                Q find the min sal of agra  = select ecity,min(esal) from emp group by ecity having ecity="agra"; 
+                Q  find the min sal of agra  = select ecity,min(esal) from emp group by ecity having ecity="agra"; 
+                Q find the total employee in mumbai using group by  = select ecity,count(*) from emp group by ecity having ecity="mumbai";                          
+
+
+
+
+
+-JOINs = A join combines rows from two (or more) tables into a single result, based on a matching condition.
+                1. inner join = only where a match exists on both sides. You can write JOIN instead of INNER JOIN — they're identical. JOIN = INNER JOIN.
+                        select * from product inner join p_info on product.pig = p_info.pid;    
+
+                        select * from product p inner join p_info pi using(pid); 
+                        select * from product p inner join p_info pi on p.pid=pi.pid;   
+
+                2. outer join  = give me relemaing records too.
+
+                        2.a. left outer join = it gives the left remaning records too.
+                                         select * from product p left outer join p_info pi on p.pid=pi.pid;   
+
+                        2.b. right outer join  = it gives the right remaining records too.
+                                        elect * from product p right outer join p_info pi on p.pid=pi.pid;   
+
+                        2.c. full outer join = give full records common+left+right.
+                                        select p.pid,p.pname,pi.cost,pi.comp from product p left join p_info pi using(pid) 
+                                        union 
+                                        select p.pid,p.pname,pi.cost,pi.comp from product p right join p_info pi using(pid); 
+
+                3. record we have in left table not in right table 
+                        select * from product p left join product_info pi using(pid) where pi.pid is null; 
+
+
+
+                4.  record we have in right table not in left table  
+                        select * from product p right join product_info pi using(pid) where pi.pid is null;   
+
+
+               5. record that we have in right and left but not in both table as common. 
+                        select * from product p left join product_info pi using(pid) where pi.pid is null 
+                        union 
+                        select * from product p right join product_info pi using(pid) where pi.pid is null;               
+
+
+               -What is the logical order of operations in a join query (FROM → ON → WHERE → …)? =      FROM  →  ON  →  (apply join type)  →  WHERE  →  GROUP BY  →  HAVING  →  SELECT  →  DISTINCT  →  ORDER BY  →  LIMIT
+
+
+-Cross join = it combine data from table 1 to table 2. for example if table1 have 2 record and table2 have 3 record then total record will be 6 
+              create table student ( student_id int primary key, student_name varchar(33) );  
+              insert into student(student_id,student_name) values (1,"ram"),(2,"sumit"); 
+              create table subject ( subject_id int primary key, subject_name varchar(33) ); 
+              insert into subject(subject_id,subject_name) values (1,"java"),(2,".Net"),(3,"Excel"); 
+              select st.student_name,sb.subject_name from student st cross join subject sb; 
+
+
+
+-Date & Time = 
+                -curdate() = show also the current date. select curdate(); 
+                -now() = show the date and time.  select now(); 
+                -date("format") = used to extract the date part. select date("2022-12-31");
+                -month("format") = used to extract the month part. select month("2022-12-31"); 
+                -monthname("format") = used to extract the month in word. select monthname("2022-12-31 ");
+                -year("format") = used to extract the year.  select year("2022-12-31 ");  
+                -day("format") = used to extract the day. select day("2022-12-31 "); 
+                -dayname("format") = used to extract the weekday. select dayname("2022-12-31 "); 
+                -last_day("format") = used to extract the last day of the date. select last_day("2022-12-12 14:34:32");  
+                
+
+
+-Text function/String function = 
+                                -upper() = uppercase select upper(cid),upper(cname),upper(cgender) from customer; 
+                                -lower() = lowercase select upper(cid),upper(cname),lower(cgender) from customer; 
+                                -character_length() = count the number of character length()  select pname,pcost,character_length(pcost) as no_digit from product; 
+                                -left("text",no_lenghh_character) select left("ram is good",3); 
+                                -right("text",no_lenghth_character) select right("ram is good",3); 
+                                -concat() = join the two or more attribute.  select concat(pname," cost is ",pcost) as Name from product; 
+                                -concat_ws(delimeter, text, text, text,........... ):  it concat the text with delimiter select concat_ws(" - ","ram","mohan","jeet") as list_student; 
+                                -trim() = remove the white space from the begining and ending of text select trim("      who are you           ") as name; 
+                                -position("search element" in " given data text ") = find the position of search element in the given data string select position("machine" in "computer is a machine"); 
+                                -locate("search element" , "given text", position ) = find the position of element after the position select locate("i","zoo is in delhi go to zoo",1); 
+                                -substring("text",position) = it return the substring starting from the given position select substring("computer training program",4);                   //puter training program 
+                                -substring("text",starting position,no of character); select substring("computer training program",4,8); 
+
+
+
+
+
+-Store procedure = A stored procedure is a precompiled collection of SQL statements that you can execute at any time by invoking the procedure's name
+                   delimiter && --> its change the delimiter ; to && and when && is writen so the sql will understand that like end there 
+                   create procedure get_teacher() 
+                   begin 
+                   select * from teacher; 
+                   end && 
+                   delimiter ;  --> its change the delimiter && to ; and when ; is writen so the sql will understand that like end there 
+
+                   call get_teacher(); --> we can use like that.
+
+                   -Procedure with parameter = delimiter && 
+                                               create procedure get_teacher_id(in  id int ) 
+                                               begin 
+                                               select * from teacher where tid = id; 
+                                               end && 
+                                               delimiter ;   
+                                               call get_teacher_id(2);     
+
+
+                   -Insertion = delimiter && 
+                                create procedure teacher_insert(in  tid int, in tname varchar(33),in tgender varchar(33),in tage int ) 
+                                begin 
+                                insert into teacher(tid,tname,tgender,tage) values (tid,tname,tgender,tage); 
+                                end && 
+                                delimiter ; 
+
+                                call teacher_insert (3,"jeet","male",23); 
+
+
+                    -Updation = delimiter && 
+                                create procedure teacher_update(in  tid int, in tname varchar(33),in tgender varchar(33),in tage int )
+                                begin
+                                update teacher set tname=tname, tgender=tgender, tage=tage where tid=tid
+                                end && 
+                                delimiter ; 
+
+                                call teacher_update (3,"raju","male",21);
+
+
+
+                     -Delete operation = delimiter && 
+                                        create procedure teacher_delete2(in  x int ) begin delete from teacher where tid=x; 
+                                        end && 
+                                        delimiter ;  
+                                        
+                                        call teacher_delete2(1);                             
+
+
+                      - how to drop procedure = DROP PROCEDURE IF EXISTS get_employee; 
+
+                      - how to check existing store procedure in your database = SHOW PROCEDURE STATUS WHERE Db = DATABASE(); 
+
+
+
+
+
+
+
+
+
+
+
+-view in mysql = In SQL, a view is a virtual table based on the result-set of an SQL statement. 
+                 A view contains rows and columns, just like a real table. The fields in a view are fields from one or more real tables in the database. It does not store data itself but retrieves it from the underlying tables dynamically.  
+                 In MySQL, views enhance security by controlling and restricting access to sensitive or unnecessary data. Here's why they are essential for security: 
+                        -1. Restrict Column Access Limit the visibility of specific columns to protect sensitive information, such as salaries or passwords. 
+                        -2. Restrict Row Access Allow users to see only specific rows based on certain conditions 
+
+                -create view = 
+                                create view view1 
+                                as 
+                                select eid,ename,eage,ecity from emp;
+                                
+                                select * from view1; 
+                                update view1 set ename="mm" where eid = 1; 
+                                delete from view1 where eid = 2;  
+
+                -alter view = alter view view1 
+                              as 
+                              select eid,ename,eage,ecity,egender from emp where ecity in ("delhi","mumbai");  
+
+
+                -drop view = drop view view1 
+
+                -To see the list of views = show full tables where table_type="VIEW"; 
+
+
+
+
+
+-TCL command = commit and rollback command and savepoint: these 2 command only work with : insert, update and delete. 
+               -do one configuration in mysql = goto edit : preference : sql execution uncheck the new connection and commit mode. 
+               -In MySQL, ROLLBACK, COMMIT, and SAVEPOINT are used for transaction control. 
+               -COMMIT = Permanently saves all changes made during the current transaction. COMMIT; 
+               -ROLLBACK = Undoes all changes made during the current transaction or to a specific SAVEPOINT. 
+               -ROLLBACK;     =     -- Rollbacks the entire transaction ROLLBACK TO savepoint_name; 
+               -SAVEPOINT = Marks a specific point within a transaction, allowing partial rollbacks to that point. SAVEPOINT savepoint_name; 
+
+
+
+
+-What are Window Rank Functions in MySQL = Window Rank Functions are used to assign rank or position to rows based on some ordering (like salary, marks, sales), without collapsing rows like GROUP BY.
+                                          They use the OVER() clause and are widely used in Data Analytics, MIS reports, dashboards, and interviews.
+                                          -1. ROW_NUMBER() = Gives a unique number to each row (no duplicates)
+                                                                SELECT
+                                                                emp_name,
+                                                                salary,
+                                                                ROW_NUMBER() OVER (ORDER BY salary DESC) AS row_no
+                                                                FROM employee;
+
+
+                                          -2. RANK() = Same salary → same rank, but rank numbers are skipped.
+                                                        select emp_name,department,salary,  rank() 
+                                                        over(order by salary desc) as row_no from employee;
+
+                                           -3. DENSE_RANK() = Same salary → same rank, no gaps in ranking.
+
+                                           -4. NTILE(n)  = Divides data into equal groups (buckets).
+                                                           select emp_name,department,salary,ntile(3)
+                                                           over(order by salary desc) as row_no from employee;
+     
+
+                                          -5. partition by = 
+                                                        Example : find the ranking deparment wise for each employee :
+
+                                                        select emp_name,department,salary,rank()
+                                                        over(partition by department order  by salary desc) as row_no from employee;
+
+
+                                         -LEAD() = show the value of next row |
+                                                        SELECT
+                                                        emp_name,
+                                                        Salary,
+                                                        LEAD(Salary) OVER(ORDER BY Salary) AS NextSalary
+                                                        FROM Employee;
+
+                                         -5. LAG() = Show the value of previous row |
+                                                        SELECT
+                                                        Name,
+                                                        Salary,
+                                                        LAG(Salary) OVER(ORDER BY Salary) AS PreviousSalary
+                                                        FROM Employee;
+
+                      
+
+
+-SUM, MIN, MAX, AVG, COUNT window functions?
+By default: NO
+But with OVER() clause: YES
+
+Example : find department wise average salary for each employee
+
+        SELECT emp_name, department, salary, AVG(salary) OVER (PARTITION BY department) AS dept_avg_salary
+        FROM employee;
+
+Example: display employee data with department wise minimum salary
+
+        SELECT emp_name, department, salary, min(salary) OVER (PARTITION BY department) AS dept_avg_salary
+        FROM employee;
+
+
+      
+
+-select end case statement = 
+
+SELECT eid,
+       ename,
+       esal,
+       CASE
+           WHEN esal >= 30000 THEN 'High Salary'
+           WHEN esal >= 20000 THEN 'Medium Salary'
+           ELSE 'Low Salary'
+       END AS Salary_Status
+FROM Emp;
+
+
+
+                      
+-Trigger = A Trigger in MySQL is a database object that automatically executes when an INSERT, UPDATE, or DELETE operation occurs on a table.
+           A trigger does not need to be executed manually. It runs automatically whenever the specified event occurs.
+           Examples:
+                - Creating a log entry whenever a new student record is inserted.
+                - Recording the old and new salary whenever an employee's salary is updated.
+
+
+          -Trigger for record inserted = 
+                                        delimiter &&
+                                        create trigger trg_student_insert
+                                        after insert
+                                        on students
+                                        for each row
+                                        begin
+                                        insert into student_log(student_id,student_name,action_,action_time) values(New.student_id,New.name,"record inserted",now());
+                                        end &&
+                                        delimiter ;
+      
+
+         -Trigger for record deletion =
+                                        delimiter &&
+                                        create trigger trg_student_delete
+                                        after delete
+                                        on students
+                                        for each row
+                                        begin
+                                        insert into student_log(student_id,student_name,action_,action_time) values(Old.student_id,Old.name,"record deleted",now());
+                                        end &&
+                                        delimiter ;
+
+
+
+         -Trigger for record updated = 
+                                       delimiter &&
+                                        create trigger trg_student_update
+                                        after update
+                                        on students
+                                        for each row
+                                        begin
+                                        insert into student_log(student_id,student_name,action_,action_time) values(Old.student_id,Old.name,"record updated",now());
+                                        end &&
+                                        delimiter ;
+
+
+
+
+        
+
+
+                                                
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Q1. We have a table we duplicate values and we need a table where only unique data show, so how to solve this problem?
+
+Ans = first we can see unique records = select distinct * from table_name_where_duplicate_values;
+      Now we make a nother table = create table new_table_name(column datatype);
+      Now we insert the unique data in the new table = insert into  new_table_name select distinct * from table_name_where_duplicate_values;
+      Now if we need the same name of the table like we do not need the new name of table so = first drop the old table then rename the new table = rename table new_table_name to old_table_name;
+
+
+
+Q2. Logical order of execution?
+
+Ans = The logical order of execution is the order the database processes a query, which is different from how we write it. It goes:
+      FROM / JOIN → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT
+      distint = remove duplicate rows from the finished output
+      The key idea is that each clause can only see what the earlier clauses produced. That's why I can't use a SELECT alias in WHERE — the alias is created at the SELECT step, which runs after WHERE. But I can use it in ORDER BY, because ORDER BY runs after SELECT. It's also the reason aggregates go in HAVING, not WHERE: the group counts don't exist until after GROUP BY."
+
+  
+Q3. What is a predicate?
+
+Ans = A predicate is just a condition that evaluates to TRUE, FALSE, or UNKNOWN. It's the "test" part of a query — the thing that decides whether a row (or group, or join match) passes or not.
+     If you've written WHERE salary > 60000, you've already written a predicate. salary > 60000 is the predicate.
+
+
+Q4. Why is WHERE 1=1 used?
+
+And = Common in dynamic SQL builders (e.g. Java string concatenation) so every subsequent condition can safely start with AND.
+
+
+Q5 <> vs !=?
+
+Ans = <> and != are the same — both mean "not equal." Prefer <> because it's the standard. Neither one matches NULL, ever.
+
+Q6. Why does WHERE dept_id = NULL return nothing?
+
+Ans = NULL means "unknown"; any comparison with NULL yields UNKNOWN, never TRUE. Use IS NULL.
+
+
+
+Q7  What is three-valued logic?
+
+Ans = In most programming languages, a condition is either TRUE or FALSE. In SQL, there is a third option: UNKNOWN.
+     TRUE, FALSE, UNKNOWN — three values instead of two. That's three-valued logic.
+     It exists only because of NULL. Whenever a comparison touches NULL, SQL can't say true or false — it honestly says "I don't know." That's UNKNOWN
+
+
+
+Q8 The NOT IN + NULL trap?
+
+Ans = If a NOT IN list contains even one NULL, the whole condition becomes UNKNOWN for every row — and you get ZERO rows. Silently. No error.
+      It's the most dangerous NULL bug in SQL because the query runs fine and returns an empty result that looks like "no data matched" instead of "your query is broken."
+      
+
+
+
+Q9 What does COALESCE do in WHERE?
+   
+Ans =  Returns the first non-NULL: WHERE COALESCE(city,'Unknown') = 'Unknown' → finds Farhan.
+
+
+
+Q10 What does NULLIF(a,b) do?
+Ans = Returns NULL if a = b, else a. Useful to avoid divide-by-zero.
+
+
+
+
+Q11  AND vs &&?
+Ans = MySQL accepts both; && is non-standard — use AND for portability.
+
+
+Q12 Difference between NOT IN and NOT EXISTS?
+Ans = NOT IN breaks with NULLs; NOT EXISTS is NULL-safe and usually preferred.
+
+
+
+---------------------------- what is learn to day ----------------------
+select employees where email i null only = select * from employees where email is null;
+Find departments that have more than 3 employees.= SELECT dept_id, COUNT(*) FROM employees GROUP BY dept_id HAVING COUNT(*) > 3; → dept 1
+Find departments whose total salary exceeds 200000. = SELECT dept_id, SUM(salary) FROM employees GROUP BY dept_id HAVING SUM(salary) > 200000;
+Find dept_ids where the employee count is between 2 and 3 (inclusive). = SELECT dept_id, COUNT(*) FROM employees GROUP BY dept_id HAVING COUNT(*) BETWEEN 2 AND 3; → 2, 3, 4, 5
+Among employees earning more than 60000, find departments with at least 2 such employees. (needs WHERE + HAVING) = SELECT dept_id, COUNT(*) FROM employees WHERE salary > 60000 GROUP BY dept_id HAVING COUNT(*) >= 2; → 1, 3
+Find cities with more than 1 employee AND average salary above 50000. = SELECT city, COUNT(*), AVG(salary) FROM employees GROUP BY city HAVING COUNT(*) > 1 AND AVG(salary) > 50000; → Pune, Delhi, Bangalore
+Find departments where every employee earns more than 40000. = SELECT dept_id FROM employees GROUP BY dept_id HAVING MIN(salary) > 40000; → 1, 2, 3, 5
+Using a LEFT JOIN, find departments that have zero employees. = SELECT d.dept_id, d.dept_name FROM departments d LEFT JOIN employees e ON d.dept_id = e.dept_id GROUP BY d.dept_id, d.dept_name HAVING COUNT(e.emp_id) = 0; → 6 (Legal)
+1. List emp_name and dept_name for all employees who have a department. How many rows? = select e.dept_id,d.dept_name from employees e inner join departments d on e.dept_id = d.dept_id;
+Show each department name with the number of employees in it, including departments with zero employees. Use LEFT JOIN. = SELECT d.dept_name, COUNT(e.emp_id) AS emp_count FROM departments d LEFT JOIN employees e ON d.dept_id = e.dept_id GROUP BY d.dept_name;
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+1. SQL Queries (The "Can You Actually Write It" Test)
+You need to write these on a whiteboard or in a shared editor without hesitation.
+
+Basic CRUD: SELECT with WHERE, INSERT, UPDATE, DELETE.
+
+Joins: Deeply understand the difference between INNER JOIN, LEFT JOIN, RIGHT JOIN, and FULL JOIN. Be prepared to explain row semantics—for example, why a LEFT JOIN keeps all rows from the left table even if there's no match.
+
+Aggregation: Using GROUP BY with functions like COUNT(), SUM(), AVG(). You must be able to explain the difference between WHERE (filters rows before grouping) and HAVING (filters groups after grouping).
+
+Classic Interview Queries: Practice writing the "second-highest salary" query and queries that find duplicate records.
